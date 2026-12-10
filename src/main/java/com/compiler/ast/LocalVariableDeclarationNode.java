@@ -1,4 +1,8 @@
+
 package com.compiler.ast;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class LocalVariableDeclarationNode extends ASTNode {
 
@@ -6,6 +10,8 @@ public class LocalVariableDeclarationNode extends ASTNode {
     private String variableType;
     private String initialValue;
     private ExpressionNode initialExpression;
+
+    private List<VariableDeclaratorNode> declarators;
 
     public LocalVariableDeclarationNode(
             String variableName,
@@ -18,6 +24,9 @@ public class LocalVariableDeclarationNode extends ASTNode {
         this.variableName = variableName;
         this.variableType = variableType;
         this.initialValue = initialValue;
+
+        this.initialExpression = null;
+        this.declarators = new ArrayList<>();
     }
 
     public String getVariableName() {
@@ -37,8 +46,39 @@ public class LocalVariableDeclarationNode extends ASTNode {
     }
 
     public void setInitialExpression(ExpressionNode initialExpression) {
-        this.initialExpression = initialExpression;
+
+        if (initialExpression == null) {
+            return;
+        }
+
+        if (this.initialExpression != null) {
+
+            if (this.initialExpression == initialExpression) {
+                return;
+            }
+
+            throw new IllegalStateException(
+                    "Local variable already has an initial expression"
+            );
+        }
+
         addChild(initialExpression);
+        this.initialExpression = initialExpression;
+    }
+
+    public void addDeclarator(VariableDeclaratorNode declarator) {
+
+        if (declarator == null
+                || declarators.contains(declarator)) {
+            return;
+        }
+
+        addChild(declarator);
+        declarators.add(declarator);
+    }
+
+    public List<VariableDeclaratorNode> getDeclarators() {
+        return List.copyOf(declarators);
     }
 
     @Override

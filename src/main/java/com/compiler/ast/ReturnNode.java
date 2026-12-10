@@ -9,6 +9,7 @@ public class ReturnNode extends ASTNode {
     public ReturnNode(String value, int lineNumber) {
         super("Return", lineNumber);
         this.value = value;
+        this.expression = null;
     }
 
     public String getValue() {
@@ -20,8 +21,24 @@ public class ReturnNode extends ASTNode {
     }
 
     public void setExpression(ExpressionNode expression) {
-        this.expression = expression;
+
+        if (expression == null) {
+            return;
+        }
+
+        if (this.expression != null) {
+
+            if (this.expression == expression) {
+                return;
+            }
+
+            throw new IllegalStateException(
+                    "Return already has an expression"
+            );
+        }
+
         addChild(expression);
+        this.expression = expression;
     }
 
     @Override

@@ -1,3 +1,4 @@
+
 package com.compiler.ast;
 
 import java.util.ArrayList;
@@ -7,8 +8,10 @@ public class ClassNode extends ASTNode {
 
     private String className;
     private String superClass;
+
     private List<String> interfaces;
     private List<String> modifiers;
+    private List<String> typeParameters;
 
     public ClassNode(String className, int lineNumber) {
         super("Class", lineNumber);
@@ -16,7 +19,9 @@ public class ClassNode extends ASTNode {
         this.className = className;
         this.interfaces = new ArrayList<>();
         this.modifiers = new ArrayList<>();
+        this.typeParameters = new ArrayList<>();
     }
+
     public ClassNode(
             String className,
             String superClass,
@@ -28,7 +33,9 @@ public class ClassNode extends ASTNode {
         this.superClass = superClass;
 
         if (interfaces != null) {
-            this.interfaces.addAll(interfaces);
+            for (String interfaceName : interfaces) {
+                addInterface(interfaceName);
+            }
         }
     }
 
@@ -45,7 +52,10 @@ public class ClassNode extends ASTNode {
     }
 
     public void addInterface(String interfaceName) {
-        if (interfaceName != null) {
+        if (interfaceName != null
+                && !interfaceName.isBlank()
+                && !interfaces.contains(interfaceName)) {
+
             interfaces.add(interfaceName);
         }
     }
@@ -55,13 +65,29 @@ public class ClassNode extends ASTNode {
     }
 
     public void addModifier(String modifier) {
-        if (modifier != null) {
+        if (modifier != null
+                && !modifier.isBlank()
+                && !modifiers.contains(modifier)) {
+
             modifiers.add(modifier);
         }
     }
 
     public List<String> getModifiers() {
         return List.copyOf(modifiers);
+    }
+
+    public void addTypeParameter(String typeParameter) {
+        if (typeParameter != null
+                && !typeParameter.isBlank()
+                && !typeParameters.contains(typeParameter)) {
+
+            typeParameters.add(typeParameter);
+        }
+    }
+
+    public List<String> getTypeParameters() {
+        return List.copyOf(typeParameters);
     }
 
     public void addAnnotation(AnnotationNode annotation) {
@@ -78,6 +104,39 @@ public class ClassNode extends ASTNode {
 
     public void addConstructor(ConstructorNode constructor) {
         addChild(constructor);
+    }
+
+    public void addNestedType(ASTNode nestedType) {
+        addChild(nestedType);
+    }
+
+    public List<ASTNode> getAnnotations() {
+        return getChildrenByType(AnnotationNode.class);
+    }
+
+    public List<ASTNode> getFields() {
+        return getChildrenByType(FieldNode.class);
+    }
+
+    public List<ASTNode> getMethods() {
+        return getChildrenByType(MethodNode.class);
+    }
+
+    public List<ASTNode> getConstructors() {
+        return getChildrenByType(ConstructorNode.class);
+    }
+
+    private List<ASTNode> getChildrenByType(Class<?> type) {
+
+        List<ASTNode> result = new ArrayList<>();
+
+        for (ASTNode child : getChildren()) {
+            if (type.isInstance(child)) {
+                result.add(child);
+            }
+        }
+
+        return List.copyOf(result);
     }
 
     @Override

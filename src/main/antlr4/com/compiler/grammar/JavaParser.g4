@@ -1,10 +1,8 @@
 parser grammar JavaParser;
-
 options {
     tokenVocab = JavaLexer;
 }
 
-// Compilation Unit
 compilationUnit
     : packageDeclaration?
       importDeclaration*
@@ -12,32 +10,49 @@ compilationUnit
       EOF
     ;
 
-// Package and Import
 packageDeclaration
     : PACKAGE qualifiedName SEMICOLON
     ;
 
 importDeclaration
-    : IMPORT qualifiedName (DOT MULTIPLY)? SEMICOLON
+    : IMPORT STATIC? qualifiedName (DOT MULTIPLY)? SEMICOLON
     ;
 
 qualifiedName
     : IDENTIFIER (DOT IDENTIFIER)*
     ;
 
-// Classes
 typeDeclaration
-    : annotation* modifier* classDeclaration
+    : annotation* modifier*
+      (classDeclaration
+      | interfaceDeclaration
+      | enumDeclaration)
     ;
 
 classDeclaration
     : CLASS IDENTIFIER
-      (EXTENDS qualifiedName)?
-      (IMPLEMENTS qualifiedName)?
+      typeParameters?
+      (EXTENDS typeType)?
+      (IMPLEMENTS typeList)?
       classBody
     ;
 
+interfaceDeclaration
+    : INTERFACE IDENTIFIER
+      typeParameters?
+      (EXTENDS typeList)?
+      interfaceBody
+    ;
+
+enumDeclaration
+    : ENUM IDENTIFIER classBody
+    ;
+
 classBody
+    : LBRACE classMember* RBRACE
+    ;
+
+interfaceBody
     : LBRACE classMember* RBRACE
     ;
 
@@ -45,56 +60,109 @@ classMember
     : fieldDeclaration
     | methodDeclaration
     | constructorDeclaration
+    | classDeclaration
+    | interfaceDeclaration
+    | SEMICOLON
     ;
 
-// Fields
 fieldDeclaration
-    : annotation* modifier* typeType
-      IDENTIFIER (EQUAL expression)?
+    : annotation*
+      modifier*
+      typeType
+      variableDeclarators
       SEMICOLON
     ;
 
-// Methods
+variableDeclarators
+    : variableDeclarator (COMMA variableDeclarator)*
+    ;
+
+variableDeclarator
+    : IDENTIFIER arraySuffix* (EQUAL expression)?
+    ;
+
 methodDeclaration
-    : annotation* modifier*
-      typeTypeOrVoid IDENTIFIER
+    : annotation*
+      modifier*
+      typeTypeOrVoid
+      IDENTIFIER
+      typeParameters?
       LPAREN parameterList? RPAREN
-      block
+      arraySuffix*
+      (THROWS typeList)?
+      methodBody
     ;
 
 constructorDeclaration
-    : modifier* IDENTIFIER
+    : annotation*
+      modifier*
+      IDENTIFIER
       LPAREN parameterList? RPAREN
-      block
+      (THROWS typeList)?
+      methodBody
     ;
 
-// Parameters
+methodBody
+    : block
+    | SEMICOLON
+    ;
+
 parameterList
     : parameter (COMMA parameter)*
     ;
 
 parameter
-    : typeType IDENTIFIER
+    : annotation*
+      modifier*
+      typeType
+      ELLIPSIS?
+      IDENTIFIER
+      arraySuffix*
     ;
 
-// Types
 typeTypeOrVoid
     : typeType
     | VOID
     ;
 
 typeType
-    : primitiveType
-    | qualifiedName
+    : (primitiveType | qualifiedName typeArguments? | STRING)
+      arraySuffix*
     ;
 
 primitiveType
-    : INT | LONG | DOUBLE | FLOAT
-    | BOOLEAN | CHAR | BYTE | SHORT | STRING
+    : INT
+    | LONG
+    | DOUBLE
+    | FLOAT
+    | BOOLEAN
+    | CHAR
+    | BYTE
+    | SHORT
     ;
 
-// Annotations
+typeList
+    : typeType (COMMA typeType)*
+    ;
+
+typeArguments
+    : LESS typeType (COMMA typeType)* GREATER
+    ;
+
+typeParameters
+    : LESS IDENTIFIER (COMMA IDENTIFIER)* GREATER
+    ;
+
+arraySuffix
+    : LBRACKET RBRACKET
+    ;
+
 annotation
+    : springAnnotation
+    | AT qualifiedName annotationArguments?
+    ;
+
+springAnnotation
     : AT_CONTROLLER
     | AT_REST_CONTROLLER
     | AT_SERVICE
@@ -105,23 +173,35 @@ annotation
     | AT_POST_MAPPING annotationArguments?
     | AT_PUT_MAPPING annotationArguments?
     | AT_DELETE_MAPPING annotationArguments?
+    | AT_PATCH_MAPPING annotationArguments?
     | AT_REQUEST_MAPPING annotationArguments?
     | AT_PATH_VARIABLE annotationArguments?
     | AT_REQUEST_PARAM annotationArguments?
-    | AT_REQUEST_BODY annotationArguments?
     | AT_MODEL_ATTRIBUTE annotationArguments?
+    | AT_REQUEST_BODY
+    | AT_RESPONSE_BODY
+    | AT_BEAN
+    | AT_CONFIGURATION
     ;
 
 annotationArguments
-    : LPAREN expression? RPAREN
+    : LPAREN (annotationElement (COMMA annotationElement)*)? RPAREN
+    ;
+
+annotationElement
+    : IDENTIFIER EQUAL expression
+    | expression
     ;
 
 modifier
-    : PUBLIC | PRIVATE | PROTECTED
-    | STATIC | FINAL | ABSTRACT
+    : PUBLIC
+    | PRIVATE
+    | PROTECTED
+    | STATIC
+    | FINAL
+    | ABSTRACT
     ;
 
-// Statements
 block
     : LBRACE statement* RBRACE
     ;
@@ -129,41 +209,123 @@ block
 statement
     : block
     | RETURN expression? SEMICOLON
+    | localVariableDeclaration
     | IF LPAREN expression RPAREN statement
       (ELSE statement)?
-    | localVariableDeclaration
+    | WHILE LPAREN expression RPAREN statement
+    | DO statement WHILE LPAREN expression RPAREN SEMICOLON
+    | FOR LPAREN forControl RPAREN statement
+    | BREAK SEMICOLON
+    | CONTINUE SEMICOLON
+    | THROW expression SEMICOLON
     | expression SEMICOLON
+    | SEMICOLON
     ;
 
 localVariableDeclaration
-    : typeType IDENTIFIER
-      (EQUAL expression)?
-      SEMICOLON
+    : annotation* typeType variableDeclarators SEMICOLON
     ;
 
-// Expressions
+forControl
+    : localVariableDeclarationNoSemi? SEMICOLON
+      expression? SEMICOLON
+      expressionList?
+    ;
+
+localVariableDeclarationNoSemi
+    : typeType variableDeclarators
+    ;
+
+expressionList
+    : expression (COMMA expression)*
+    ;
+
 expression
-    : primary
-      (DOT IDENTIFIER
-      | LPAREN argumentList? RPAREN
-      | (EQUAL | PLUS | MINUS | MULTIPLY | DIVIDE) expression
-      )*
+    : assignmentExpression
     ;
 
-primary
+assignmentExpression
+    : conditionalExpression
+      (assignmentOperator assignmentExpression)?
+    ;
+
+assignmentOperator
+    : EQUAL
+    | PLUS_ASSIGN
+    | MINUS_ASSIGN
+    | MULTIPLY_ASSIGN
+    | DIVIDE_ASSIGN
+    ;
+
+conditionalExpression
+    : logicalOrExpression
+      (QUESTION expression COLON conditionalExpression)?
+    ;
+
+logicalOrExpression
+    : logicalAndExpression (OR logicalAndExpression)*
+    ;
+
+logicalAndExpression
+    : equalityExpression (AND equalityExpression)*
+    ;
+
+equalityExpression
+    : relationalExpression
+      ((EQUAL_EQUAL | NOT_EQUAL) relationalExpression)*
+    ;
+
+relationalExpression
+    : additiveExpression
+      ((GREATER | LESS | GREATER_EQUAL | LESS_EQUAL
+        | INSTANCEOF) additiveExpression)*
+    ;
+
+additiveExpression
+    : multiplicativeExpression
+      ((PLUS | MINUS) multiplicativeExpression)*
+    ;
+
+multiplicativeExpression
+    : unaryExpression
+      ((MULTIPLY | DIVIDE | MODULO) unaryExpression)*
+    ;
+
+unaryExpression
+    : (NOT | PLUS | MINUS | PLUS_PLUS | MINUS_MINUS) unaryExpression
+    | postfixExpression
+    ;
+
+postfixExpression
+    : primaryExpression postfixPart*
+    ;
+
+postfixPart
+    : DOT IDENTIFIER
+    | arguments
+    | PLUS_PLUS
+    | MINUS_MINUS
+    ;
+
+arguments
+    : LPAREN argumentList? RPAREN
+    ;
+
+argumentList
+    : expression (COMMA expression)*
+    ;
+
+primaryExpression
     : IDENTIFIER
-    | INTEGER_LITERAL
-    | DECIMAL_LITERAL
+    | qualifiedName
+    | NUMBER
     | STRING_LITERAL
     | CHAR_LITERAL
     | TRUE
     | FALSE
     | NULL
     | THIS
-    | NEW qualifiedName LPAREN argumentList? RPAREN
+    | SUPER
+    | NEW typeType arguments
     | LPAREN expression RPAREN
-    ;
-
-argumentList
-    : expression (COMMA expression)*
     ;

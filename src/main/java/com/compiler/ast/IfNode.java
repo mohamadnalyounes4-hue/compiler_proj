@@ -21,9 +21,26 @@ public class IfNode extends ASTNode {
         return conditionExpression;
     }
 
-    public void setConditionExpression(ExpressionNode conditionExpression) {
-        this.conditionExpression = conditionExpression;
+    public void setConditionExpression(
+            ExpressionNode conditionExpression) {
+
+        if (conditionExpression == null) {
+            return;
+        }
+
+        if (this.conditionExpression != null) {
+
+            if (this.conditionExpression == conditionExpression) {
+                return;
+            }
+
+            throw new IllegalStateException(
+                    "If already has a condition expression"
+            );
+        }
+
         addChild(conditionExpression);
+        this.conditionExpression = conditionExpression;
     }
 
     public ASTNode getThenBranch() {
@@ -31,8 +48,24 @@ public class IfNode extends ASTNode {
     }
 
     public void setThenBranch(ASTNode thenBranch) {
-        this.thenBranch = thenBranch;
+
+        if (thenBranch == null) {
+            return;
+        }
+
+        if (this.thenBranch != null) {
+
+            if (this.thenBranch == thenBranch) {
+                return;
+            }
+
+            throw new IllegalStateException(
+                    "If already has a then branch"
+            );
+        }
+
         addChild(thenBranch);
+        this.thenBranch = thenBranch;
     }
 
     public ASTNode getElseBranch() {
@@ -40,8 +73,24 @@ public class IfNode extends ASTNode {
     }
 
     public void setElseBranch(ASTNode elseBranch) {
-        this.elseBranch = elseBranch;
+
+        if (elseBranch == null) {
+            return;
+        }
+
+        if (this.elseBranch != null) {
+
+            if (this.elseBranch == elseBranch) {
+                return;
+            }
+
+            throw new IllegalStateException(
+                    "If already has an else branch"
+            );
+        }
+
         addChild(elseBranch);
+        this.elseBranch = elseBranch;
     }
 
     @Override
