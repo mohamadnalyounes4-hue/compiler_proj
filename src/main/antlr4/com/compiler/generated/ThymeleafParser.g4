@@ -1,7 +1,4 @@
 parser grammar ThymeleafParser;
-@header {
-    package com.compiler.generated;
-}
 options {
     tokenVocab = ThymeleafLexer;
 }

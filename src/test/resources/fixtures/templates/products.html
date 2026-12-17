@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Products</title>
+</head>
+<body>
+<h1>Products</h1>
+<a th:href="@{/products/add}">Add product</a>
+<ul>
+    <li th:each="product : ${products}">
+        <a th:href="@{/products/{id}(id=${product.id})}"
+           th:text="${product.name}">Product name</a>
+        <span th:text="${product.price}">0</span>
+    </li>
+</ul>
+</body>
+</html>

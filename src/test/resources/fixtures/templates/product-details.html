@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${product.name}">Product details</title>
+</head>
+<body>
+<h1 th:text="${product.name}">Product name</h1>
+<p th:text="${product.description}">Product description</p>
+<p th:text="${product.price}">0</p>
+<a th:href="@{/products}">Back to products</a>
+</body>
+</html>

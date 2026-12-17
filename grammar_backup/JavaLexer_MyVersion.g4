@@ -1,4 +1,4 @@
-lexer grammar JavaLexer;
+lexer grammar JavaLexer_MyVersion;
 
 // =====================================
 // 1. JAVA KEYWORDS

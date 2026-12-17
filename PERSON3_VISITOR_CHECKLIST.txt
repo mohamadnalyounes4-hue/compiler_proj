@@ -1,0 +1,62 @@
+قائمة متابعة شغل الشخص الثالث: Visitor
+====================================
+هذا الملف للمتابعة فقط. [x] منجز، [ ] باقي. احذفوه بعد انتهاء قسم الشخص الثالث.
+التقسيم مبني على دور الشخص الثالث: تحويل نتائج الـParser إلى عقد AST وربطها.
+جدول الرموز مسؤولية الشخص الرابع، والطباعة وتحليل العلاقات مسؤولية الشخص الخامس.
+
+[x] 01. تجهيز JavaAstVisitor.java داخل com.compiler.visitor، بحيث يرث من
+        JavaParserBaseVisitor<ASTNode> المولّد من ANTLR.
+
+[x] 02. توحيد استخراج رقم السطر من ParserRuleContext عبر lineOf(ctx)،
+        وفحصه على مثال Java حقيقي. عند إنشاء أي عقدة لاحقاً يُمرَّر رقم
+        سطر القاعدة المناسبة إلى مُنشئ العقدة.
+
+[x] 03. تحديد خريطة قواعد Java إلى عقد AST الموجودة وتوثيقها في
+        docs/java-visitor-ast-contract.md.
+
+[x] 04. تنفيذ زيارة compilationUnit: إنشاء ProgramNode وإرجاعه كجذر للشجرة،
+        مع التعامل مع الملف الفارغ وترتيب العناصر كما تظهر في المصدر.
+
+[x] 05. تنفيذ packageDeclaration وimportDeclaration: تخزين الاسم، وstatic،
+        وwildcard عند الحاجة، ثم ربط العقد بـProgramNode.
+
+[x] 06. تنفيذ classDeclaration وinterfaceDeclaration وenumDeclaration:
+        إنشاء العقد المناسبة وربط الأنواع الداخلية والأعضاء والأسماء والوراثة.
+
+[x] 07. نقل annotations وmodifiers وtype parameters وواجهات implements/extends
+        من الـParser إلى العقد التي تدعمها، مع الحفاظ على ترتيبها.
+
+[x] 08. تنفيذ fieldDeclaration وvariableDeclarator: النوع، الأسماء، الأبعاد،
+        القيم الابتدائية، وتعدد المتغيرات في التصريح الواحد.
+
+[x] 09. تنفيذ methodDeclaration وconstructorDeclaration وparameter:
+        نوع الإرجاع، المعاملات، annotations، الاستثناءات، والـbody إن وجد.
+
+[x] 10. تنفيذ block وstatement: return وif/else وfor وwhile وdo/while
+        وbreak وcontinue وthrow والتصريح المحلي وتعليمة التعبير.
+
+[x] 11. تنفيذ expression وما يلزم من قواعدها: إنشاء ExpressionNode
+        وربط تعبيرات الشروط والقيم الابتدائية وreturn وthrow دون فقدان البنية.
+
+[x] 12. تثبيت عقد HTML وThymeleaf وCSS داخل ast وتوثيق ربط قواعدها
+        في docs/web-visitor-ast-contract.md لتراجعها مسؤولة AST مع الفريق.
+
+[x] 13. تنفيذ HTML Visitor حسب HTMLParser الحالي: المستند، العناصر،
+        الوسوم، attributes، النص، وتداخل العناصر.
+
+[x] 14. تنفيذ Thymeleaf Visitor حسب ThymeleafParser الحالي: تعبيرات
+        المتغيرات والاختيار والروابط والرسائل، وربط النتائج بالعناصر المناسبة.
+
+[x] 15. تنفيذ CSS Visitor حسب CSSParser الحالي: القواعد، selectors،
+        declarations، والقيم.
+
+[x] 16. تثبيت طريقة تسليم AST للشخص الرابع والخامس، والتأكد من سلامة
+        parent/children وعدم إلحاق نفس العقدة بأكثر من أب.
+
+[x] 17. اختبار تحويل ملفات Java والقوالب وCSS من أمثلة المشروع إلى AST:
+        فحص أنواع العقد، أسمائها، أرقام الأسطر، وترتيب الأبناء، ثم تشغيل البناء.
+
+المنجز حالياً: 17 من 17 مهمة.
+التحقق: JavaAstVisitorSetupTest وJavaAstVisitorIntegrationTest وVisitorEndToEndTest.
+ملاحظة: اتفاق الفريق على أسماء عقد الويب يُراجع مع مسؤولة AST؛ الواجهة
+        البرمجية وتوثيقها جاهزان، ولا يوجد تعديل مطلوب على قسم الشخص الثالث.

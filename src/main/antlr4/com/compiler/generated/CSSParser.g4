@@ -1,7 +1,4 @@
 parser grammar CSSParser;
-@header {
-    package com.compiler.generated;
-}
 options {
     tokenVocab = CSSLexer;
 }

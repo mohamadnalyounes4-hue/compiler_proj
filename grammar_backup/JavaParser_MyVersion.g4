@@ -1,7 +1,7 @@
-parser grammar JavaParser;
+parser grammar JavaParser_MyVersion;
 
 options {
-    tokenVocab = JavaLexer;
+    tokenVocab = JavaLexer_MyVersion;
 }
 
 // Compilation Unit

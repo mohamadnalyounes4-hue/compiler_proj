@@ -1,9 +1,5 @@
 lexer grammar CSSLexer;
 
-@header {
-    package com.compiler.generated;
-}
-
 HASH : '#';
 DOT : '.';
 STAR : '*';

@@ -1,9 +1,5 @@
 parser grammar HTMLParser;
 
-@header {
-    package com.compiler.generated;
-}
-
 options {
     tokenVocab = HTMLLexer;
 }

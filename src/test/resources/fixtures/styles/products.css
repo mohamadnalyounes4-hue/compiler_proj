@@ -1,0 +1,9 @@
+/* Project fixture for the supported CSS grammar. */
+body, .product-card {
+    color: #abc;
+    margin: 10px 20px;
+}
+
+#main {
+    width: 80%;
+}

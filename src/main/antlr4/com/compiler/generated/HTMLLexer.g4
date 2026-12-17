@@ -1,9 +1,5 @@
 lexer grammar HTMLLexer;
 
-@header {
-    package com.compiler.generated;
-}
-
 HTML_COMMENT : '<!--' .*? '-->' -> skip;
 DOCTYPE : '<!DOCTYPE' .*? '>' -> skip;
 

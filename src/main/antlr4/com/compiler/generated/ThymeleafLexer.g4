@@ -1,9 +1,5 @@
 lexer grammar ThymeleafLexer;
 
-@header {
-    package com.compiler.generated;
-}
-
 TH_TEXT     : 'th:text';
 TH_EACH     : 'th:each';
 TH_IF       : 'th:if';
