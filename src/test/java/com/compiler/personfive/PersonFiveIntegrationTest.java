@@ -93,6 +93,14 @@ public final class PersonFiveIntegrationTest {
         equal("/products/add", forms.getRelationships().get(0).getMappingPath(),
                 "class-level and method-level mappings combine");
 
+        ProgramNode restController = AstParsers.parseJava(
+                "@RestController class ProductApi { @GetMapping(\"/api/products\") "
+                        + "String list() { return \"products\"; } }");
+        RelationshipAnalysisResult restResult = analyzer.analyze(restController);
+        equal(1, restResult.getRelationships().size(), "RestController relationship");
+        equal("/api/products", restResult.getRelationships().get(0).getMappingPath(),
+                "RestController mapping path");
+
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ByteArrayOutputStream errors = new ByteArrayOutputStream();
         int status = Main.run(new String[]{fixtures.toString()},

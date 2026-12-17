@@ -182,7 +182,7 @@ public final class RelationshipAnalyzer {
                 .map(AnnotationNode.class::cast)
                 .map(AnnotationNode::getAnnotationName)
                 .map(this::normalizeAnnotationName)
-                .anyMatch(name -> name.equals("Controller"));
+                .anyMatch(name -> name.equals("Controller") || name.equals("RestController"));
     }
 
     private AnnotationNode findMapping(MethodNode method) {
